@@ -105,8 +105,19 @@ def _optional_float(value: Any) -> float | None:
     return None if pd.isna(number) else float(number)
 
 
+def _paris_time_to_utc(value: Any) -> datetime | None:
+    """Open-Meteo renvoie l'heure locale demandée (Europe/Paris), sans fuseau."""
+    local = pd.to_datetime(value, errors="coerce")
+    if pd.isna(local):
+        return None
+    aware = local.tz_localize("Europe/Paris", ambiguous=True, nonexistent="shift_forward")
+    return aware.tz_convert("UTC").to_pydatetime()
+
+
 def transform_weather(payload: dict[str, Any], collected_at: datetime) -> dict[str, Any]:
     """Normalise la section 'current' d'Open-Meteo."""
     current = payload["current"]
     values = {name: _optional_float(current.get(key)) for name, key in WEATHER_FIELDS.items()}
-    return {"snapshot_ts": collected_at, "observed_at": current.get("time"), **values}
+    return {"snapshot_ts": collected_at,
+            "observed_at": _paris_time_to_utc(current.get("time")),
+            **values}

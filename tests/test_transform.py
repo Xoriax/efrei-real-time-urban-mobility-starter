@@ -116,9 +116,14 @@ def test_transform_weather_normalises_and_tolerates_missing_values():
                            "relative_humidity_2m": None, "wind_speed_10m": "n/a"}}
     assert transform_weather(payload, NOW) == {
         "snapshot_ts": NOW,
-        "observed_at": "2026-12-04T13:00",
+        "observed_at": datetime(2026, 12, 4, 12, 0, tzinfo=timezone.utc),
         "temperature_c": 7.5,
         "humidity_percent": None,
         "precipitation_mm": None,
         "wind_speed_kmh": None,
     }
+
+
+@pytest.mark.parametrize("value", [None, "not-a-date"])
+def test_transform_weather_invalid_observation_time(value):
+    assert transform_weather({"current": {"time": value}}, NOW)["observed_at"] is None

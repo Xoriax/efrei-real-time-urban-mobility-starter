@@ -1,7 +1,8 @@
 # Data Pipeline
 
 ```bash
-python -m data_pipeline   # une collecte réelle, résumé en JSON
+python -m data_pipeline             # une collecte réelle, résumé en JSON
+python -m data_pipeline.scheduler   # collecte et stockage périodiques
 pytest --cov=data_pipeline --cov=starter.api
 ```
 
@@ -13,6 +14,10 @@ pytest --cov=data_pipeline --cov=starter.api
 | `transform.py` | validation et normalisation (Pandas) |
 | `rules.py` | seuils métier et de qualité |
 | `pipeline.py` | enchaîne une collecte |
+| `config.py` | variables d'environnement |
+| `records.py` | lignes à stocker et KPI |
+| `postgres_store.py`, `cassandra_store.py` | chargement (voir `database/README.md`) |
+| `scheduler.py` | exécution périodique |
 
 ## Règles de transformation
 
@@ -34,3 +39,5 @@ La disponibilité est une estimation, pas une garantie de disponibilité commerc
 
 Dott indisponible : la collecte échoue. Open-Meteo indisponible : les véhicules sont
 conservés, la météo est vide et l'erreur est signalée.
+
+L'heure d'observation météo (Europe/Paris) est convertie en UTC.
