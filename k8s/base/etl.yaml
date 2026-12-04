@@ -1,0 +1,56 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: etl
+spec:
+  replicas: 1
+  revisionHistoryLimit: 5
+  # Jamais deux collecteurs en même temps.
+  strategy: {type: Recreate}
+  selector:
+    matchLabels: {app: etl}
+  template:
+    metadata:
+      labels: {app: etl}
+    spec:
+      automountServiceAccountToken: false
+      securityContext: {runAsNonRoot: true, runAsUser: 10001, runAsGroup: 10001}
+      # Au premier démarrage, évite une collecte perdue et 10 minutes sans schéma.
+      initContainers:
+        - name: wait-for-postgres
+          image: postgres:17-alpine
+          command: [sh, -c, 'until pg_isready -h postgres -U mobility -t 3; do sleep 3; done']
+          resources:
+            requests: {cpu: 10m, memory: 16Mi}
+            limits: {cpu: 100m, memory: 64Mi}
+          securityContext: {allowPrivilegeEscalation: false, capabilities: {drop: [ALL]}}
+      containers:
+        - name: etl
+          image: x0ria/urban-mobility-etl:IMAGE_TAG
+          envFrom:
+            - configMapRef: {name: mobility-config}
+            - secretRef: {name: mobility-secrets}
+          # Redémarre un pipeline bloqué : aucune collecte journalisée depuis
+          # trois intervalles. Une base injoignable ne provoque pas de redémarrage.
+          livenessProbe:
+            exec:
+              command:
+                - python
+                - -c
+                - |
+                  import os, sys, psycopg
+                  try:
+                      with psycopg.connect(host=os.environ["POSTGRES_HOST"], dbname=os.environ["POSTGRES_DB"],
+                                           user=os.environ["POSTGRES_USER"], password=os.environ["POSTGRES_PASSWORD"],
+                                           connect_timeout=5) as c:
+                          age = c.execute("SELECT extract(epoch FROM now() - max(started_at)) FROM ingestion_runs").fetchone()[0]
+                  except psycopg.Error:
+                      sys.exit(0)
+                  sys.exit(age is not None and age > 3 * int(os.environ["COLLECT_INTERVAL_SECONDS"]))
+            initialDelaySeconds: 180
+            periodSeconds: 120
+            timeoutSeconds: 15
+          resources:
+            requests: {cpu: 50m, memory: 256Mi}
+            limits: {cpu: "1", memory: 768Mi}
+          securityContext: {allowPrivilegeEscalation: false, capabilities: {drop: [ALL]}}

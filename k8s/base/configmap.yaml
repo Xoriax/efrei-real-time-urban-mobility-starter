@@ -1,0 +1,20 @@
+# Valeurs non sensibles. Le mot de passe vit dans le Secret « mobility-secrets »,
+# créé par scripts/deploy_k8s.sh à partir de .env.
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: mobility-config
+data:
+  POSTGRES_HOST: postgres
+  POSTGRES_PORT: "5432"
+  POSTGRES_DB: mobility
+  POSTGRES_USER: mobility
+  CASSANDRA_HOSTS: cassandra
+  CASSANDRA_PORT: "9042"
+  CASSANDRA_DC: datacenter1
+  CASSANDRA_KEYSPACE: mobility
+  CASSANDRA_RF: "3"
+  CASSANDRA_CONSISTENCY: QUORUM
+  COLLECT_INTERVAL_SECONDS: "600"
+  API_RATE_LIMIT_PER_MINUTE: "300"
+  API_URL: http://api:8000
