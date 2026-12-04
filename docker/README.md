@@ -12,6 +12,12 @@ Construction en deux étapes sur `python:3.12.16-slim`, utilisateur non root (10
 dépendances figées dans `docker/requirements/*.txt`. Le `.dockerignore` n'autorise que
 les dossiers de code : ni `.env`, ni `.git`, ni tests.
 
+Images publiées (publiques) :
+
+- https://hub.docker.com/r/x0ria/urban-mobility-api
+- https://hub.docker.com/r/x0ria/urban-mobility-etl
+- https://hub.docker.com/r/x0ria/urban-mobility-dashboard
+
 ## Construire et publier
 
 ```bash
