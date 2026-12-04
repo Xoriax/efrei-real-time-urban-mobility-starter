@@ -1,0 +1,46 @@
+global:
+  scrape_interval: 15s
+  evaluation_interval: 15s
+
+rule_files: [alerts.yml]
+
+scrape_configs:
+  # Chaque réplica de l'API, découvert par son label.
+  - job_name: api
+    kubernetes_sd_configs:
+      - role: pod
+        namespaces: {names: [mobility]}
+    relabel_configs:
+      - {source_labels: [__meta_kubernetes_pod_label_app], regex: api, action: keep}
+      - {source_labels: [__meta_kubernetes_pod_container_port_number], regex: "8000", action: keep}
+      - {source_labels: [__meta_kubernetes_pod_name], target_label: pod}
+
+  # Cibles fixes : un nœud arrêté reste visible avec up = 0.
+  - job_name: cassandra
+    static_configs:
+      - targets:
+          - cassandra-0.cassandra.mobility.svc.cluster.local:7070
+          - cassandra-1.cassandra.mobility.svc.cluster.local:7070
+          - cassandra-2.cassandra.mobility.svc.cluster.local:7070
+    relabel_configs:
+      - {source_labels: [__address__], regex: '([^.]+)\..*', target_label: pod, replacement: $1}
+
+  - job_name: kube-state-metrics
+    static_configs:
+      - targets: [kube-state-metrics:8080]
+
+  # CPU et mémoire des conteneurs et du nœud (cAdvisor du kubelet, via l'API).
+  - job_name: cadvisor
+    scheme: https
+    authorization:
+      credentials_file: /var/run/secrets/kubernetes.io/serviceaccount/token
+    tls_config:
+      ca_file: /var/run/secrets/kubernetes.io/serviceaccount/ca.crt
+    kubernetes_sd_configs:
+      - role: node
+    relabel_configs:
+      - {target_label: __address__, replacement: kubernetes.default.svc:443}
+      - source_labels: [__meta_kubernetes_node_name]
+        target_label: __metrics_path__
+        replacement: /api/v1/nodes/$1/proxy/metrics/cadvisor
+      - {source_labels: [__meta_kubernetes_node_name], target_label: node}

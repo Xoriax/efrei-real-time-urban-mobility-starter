@@ -1,0 +1,67 @@
+groups:
+  - name: disponibilite
+    rules:
+      - alert: PodIndisponible
+        expr: |
+          kube_statefulset_status_replicas_ready{namespace="mobility"}
+            < kube_statefulset_replicas{namespace="mobility"}
+          or
+          kube_deployment_status_replicas_available{namespace="mobility"}
+            < kube_deployment_spec_replicas{namespace="mobility"}
+        for: 1m
+        labels: {severity: warning}
+        annotations:
+          summary: "Réplicas manquants : {{ $labels.statefulset }}{{ $labels.deployment }}"
+      - alert: NoeudCassandraInjoignable
+        expr: up{job="cassandra"} == 0
+        for: 1m
+        labels: {severity: critical}
+        annotations:
+          summary: "{{ $labels.pod }} ne répond plus"
+      - alert: BaseIndisponible
+        expr: max(mobility_database_up) == 0
+        for: 1m
+        labels: {severity: critical}
+        annotations:
+          summary: "PostgreSQL injoignable par l'API"
+      - alert: ApiIndisponible
+        expr: sum(up{job="api"}) == 0 or absent(up{job="api"})
+        for: 1m
+        labels: {severity: critical}
+        annotations:
+          summary: "Aucun réplica de l'API ne répond"
+  - name: donnees
+    rules:
+      - alert: IngestionEnRetard
+        expr: time() - max(mobility_last_successful_ingestion_timestamp_seconds) > 1800
+        for: 1m
+        labels: {severity: warning}
+        annotations:
+          summary: "Aucune collecte réussie depuis plus de 30 minutes"
+  - name: degradation
+    rules:
+      - alert: MemoireProcheLimite
+        expr: |
+          # max : après un redémarrage, la série de l'ancien conteneur persiste quelques minutes.
+          max by (pod, container) (container_memory_working_set_bytes{namespace="mobility", container!=""})
+          / sum by (pod, container) (kube_pod_container_resource_limits{namespace="mobility", resource="memory"})
+          > 0.9
+        for: 5m
+        labels: {severity: warning}
+        annotations:
+          summary: "{{ $labels.pod }} utilise plus de 90 % de sa limite mémoire"
+      - alert: ErreursApi
+        expr: |
+          sum(rate(mobility_http_requests_total{status=~"5.."}[5m]))
+          / sum(rate(mobility_http_requests_total[5m])) > 0.05
+        for: 2m
+        labels: {severity: warning}
+        annotations:
+          summary: "Plus de 5 % de réponses 5xx"
+      - alert: ApiLente
+        expr: |
+          histogram_quantile(0.95, sum by (le) (rate(mobility_http_request_duration_seconds_bucket[5m]))) > 1
+        for: 5m
+        labels: {severity: warning}
+        annotations:
+          summary: "95e centile de latence supérieur à 1 s"

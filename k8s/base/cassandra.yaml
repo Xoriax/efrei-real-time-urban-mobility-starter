@@ -30,12 +30,32 @@ spec:
       automountServiceAccountToken: false
       terminationGracePeriodSeconds: 120
       securityContext: {runAsNonRoot: true, runAsUser: 999, runAsGroup: 999, fsGroup: 999}
+      initContainers:
+        # Agent JMX pour Prometheus, vérifié par sa somme publiée avec la version.
+        - name: jmx-exporter
+          image: curlimages/curl:8.17.0
+          command:
+            - sh
+            - -c
+            - |
+              set -e
+              cd /opt/jmx
+              curl -fsSL --retry 5 -o agent.jar \
+                https://github.com/prometheus/jmx_exporter/releases/download/1.7.0/jmx_prometheus_javaagent-1.7.0.jar
+              echo "0ad843261c567d1924a017d542e14c40f2afff523d940c25ee000742fde4b3a9  agent.jar" | sha256sum -c -
+          volumeMounts:
+            - {name: jmx-agent, mountPath: /opt/jmx}
+          resources:
+            requests: {cpu: 10m, memory: 16Mi}
+            limits: {cpu: 200m, memory: 64Mi}
+          securityContext: {allowPrivilegeEscalation: false, capabilities: {drop: [ALL]}}
       containers:
         - name: cassandra
           image: cassandra:5.0.9
           ports:
             - containerPort: 7000
             - containerPort: 9042
+            - containerPort: 7070
           env:
             - {name: CASSANDRA_CLUSTER_NAME, value: mobility}
             - {name: CASSANDRA_DC, value: datacenter1}
@@ -47,8 +67,11 @@ spec:
             # Réduit pour une machine unique ; à augmenter sur de vrais serveurs.
             - {name: MAX_HEAP_SIZE, value: 640M}
             - {name: HEAP_NEWSIZE, value: 128M}
+            - {name: JVM_EXTRA_OPTS, value: "-javaagent:/opt/jmx/agent.jar=7070:/etc/jmx/jmx-exporter.yml"}
           volumeMounts:
             - {name: data, mountPath: /var/lib/cassandra}
+            - {name: jmx-agent, mountPath: /opt/jmx, readOnly: true}
+            - {name: jmx-config, mountPath: /etc/jmx, readOnly: true}
           # Prêt quand le nœud se voit lui-même « Up / Normal » dans l'anneau.
           readinessProbe:
             exec:
@@ -69,6 +92,9 @@ spec:
             requests: {cpu: 200m, memory: 1200Mi}
             limits: {cpu: "2", memory: 2Gi}
           securityContext: {allowPrivilegeEscalation: false, capabilities: {drop: [ALL]}}
+      volumes:
+        - {name: jmx-agent, emptyDir: {}}
+        - {name: jmx-config, configMap: {name: jmx-exporter}}
   volumeClaimTemplates:
     - metadata:
         name: data

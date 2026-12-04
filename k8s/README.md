@@ -70,3 +70,7 @@ kubectl -n mobility exec cassandra-0 -- nodetool status
 ```
 
 Configuration et résultats des 5 scénarios : [docs/cassandra](../docs/cassandra/README.md).
+
+## Monitoring
+
+Prometheus et Grafana : voir [monitoring](../monitoring/README.md).

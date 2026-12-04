@@ -10,3 +10,6 @@ resources:
   - etl.yaml
   - dashboard.yaml
   - ingress.yaml
+configMapGenerator:
+  - name: jmx-exporter
+    files: [jmx-exporter.yml]
