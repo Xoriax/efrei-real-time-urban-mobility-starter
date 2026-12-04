@@ -1,13 +1,36 @@
 # Data Pipeline
 
-Vous devez développer cette partie à partir des clients API du dossier `starter/`.
+```bash
+python -m data_pipeline   # une collecte réelle, résumé en JSON
+pytest --cov=data_pipeline --cov=starter.api
+```
 
-Pistes de travail :
-1. extraction des véhicules Dott et des données météo ;
-2. validation et nettoyage des données ;
-3. transformation des unités et calcul des indicateurs ;
-4. horodatage de chaque collecte (snapshot) ;
-5. chargement dans PostgreSQL et Cassandra ;
-6. gestion des erreurs, logs et répétition des collectes.
+## Modules
 
-Attention : `current_fuel_percent` est le nom du champ GBFS. Pour les vélos électriques Dott, il est exploité comme indicateur de charge/énergie, après validation des valeurs.
+| Fichier | Rôle |
+|---|---|
+| `extract.py` | reprise sur erreur : 3 tentatives, délai exponentiel |
+| `transform.py` | validation et normalisation (Pandas) |
+| `rules.py` | seuils métier et de qualité |
+| `pipeline.py` | enchaîne une collecte |
+
+## Règles de transformation
+
+| Donnée | Règle |
+|---|---|
+| `bike_id` vide | ligne rejetée |
+| Coordonnées absentes ou hors de la zone (48,75–48,97 ; 2,15–2,55) | ligne rejetée |
+| Doublon de `bike_id` | on garde la remontée la plus récente |
+| Batterie | `current_fuel_percent` (0 à 1) × 100 ; hors bornes : valeur manquante |
+| Autonomie | mètres / 1000 ; négative : valeur manquante |
+| Niveau de batterie | `critical` < 20 %, `low` < 40 %, `ok`, `unknown` |
+| `last_reported` | invalide ou future (> 5 min) : valeur manquante |
+| Donnée périmée (`is_stale`) | sans date ou plus vieille que 24 h |
+| Disponible | `is_disabled` et `is_reserved` tous deux explicitement faux |
+
+La disponibilité est une estimation, pas une garantie de disponibilité commerciale.
+
+## Pannes
+
+Dott indisponible : la collecte échoue. Open-Meteo indisponible : les véhicules sont
+conservés, la météo est vide et l'erreur est signalée.
