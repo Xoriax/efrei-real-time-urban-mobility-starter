@@ -5,6 +5,7 @@ resources:
   - namespace.yaml
   - configmap.yaml
   - postgres.yaml
+  - cassandra.yaml
   - api.yaml
   - etl.yaml
   - dashboard.yaml

@@ -20,6 +20,7 @@ grep '^POSTGRES_PASSWORD=' "$ENV_FILE" |
 kube kustomize k8s/base | sed "s/:IMAGE_TAG$/:$TAG/" | kube apply -f -
 
 kube -n mobility rollout status statefulset/postgres --timeout=300s
+kube -n mobility rollout status statefulset/cassandra --timeout=900s
 for name in api etl dashboard; do
   kube -n mobility rollout status "deployment/$name" --timeout=300s
 done

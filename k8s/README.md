@@ -28,6 +28,7 @@ Sur un autre cluster : `KUBE_CONTEXT=... APP_URL=... scripts/deploy_k8s.sh <tag>
 | Deployment `etl` | collecte | 1 (`Recreate`) | âge de la dernière collecte |
 | Deployment `dashboard` | Streamlit | 1 | `/_stcore/health` |
 | StatefulSet `postgres` | base, PVC 5 Gi | 1 | `pg_isready` |
+| StatefulSet `cassandra` | historique, PVC 2 Gi par pod | 3 | prêt : nœud `UN` ; vivant : port 7000 |
 | Ingress `mobility` | `/` dashboard, `/api` et `/docs` API | | |
 
 ConfigMap `mobility-config` pour les valeurs non sensibles. Chaque conteneur a des
@@ -61,4 +62,11 @@ supprime.
 
 ## Cassandra
 
-Pas encore déployé : les collectes sont notées `partial` jusqu'à son ajout.
+Trois nœuds, keyspace en `NetworkTopologyStrategy` avec RF=3, écritures en `QUORUM`.
+Les pods démarrent un par un : le premier déploiement prend plusieurs minutes.
+
+```bash
+kubectl -n mobility exec cassandra-0 -- nodetool status
+```
+
+Configuration et résultats des 5 scénarios : [docs/cassandra](../docs/cassandra/README.md).

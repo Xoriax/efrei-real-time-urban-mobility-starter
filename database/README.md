@@ -30,7 +30,8 @@ Table `vehicle_snapshots`, clé primaire `((day, bucket), snapshot_ts, bike_id)`
 - Lire une journée demande d'interroger les 16 buckets.
 
 Le facteur de réplication (`CASSANDRA_RF`) et le niveau de cohérence
-(`CASSANDRA_CONSISTENCY`) sont configurables. En local : un nœud, RF=1. Le RF d'un
+(`CASSANDRA_CONSISTENCY`) sont configurables. Avec Compose : un nœud, RF=1. Sur Kubernetes : 3 nœuds,
+RF=3 ([détails](../docs/cassandra/README.md)). Le RF d'un
 keyspace déjà créé ne change pas avec la variable : il faut un `ALTER KEYSPACE`.
 
 ## Synchronisation
