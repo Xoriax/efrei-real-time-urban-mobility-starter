@@ -1,61 +1,38 @@
 # Dashboard – Real-Time Urban Mobility Intelligence
 
-Le développement du tableau de bord interactif est obligatoire.
-
-Vous choisissez librement une des deux technologies suivantes.
-
-## Option A – Python
-
-Technologies recommandées :
-
-- Streamlit : interface interactive ;
-- Pandas : manipulation des données ;
-- Plotly : graphiques interactifs ;
-- Folium ou PyDeck : cartographie interactive.
-
-### Installation
+Tableau de bord Streamlit. Il ne lit que l'API REST, jamais les bases.
 
 ```bash
 pip install -r frontend/requirements-python.txt
+streamlit run frontend/app.py        # API attendue sur API_URL (http://localhost:8000)
 ```
 
-### Démarrage
+## Contenu
 
-```bash
-streamlit run frontend/app.py
-```
+- **7 indicateurs** : véhicules, disponibles, batterie moyenne, critiques (< 20 %),
+  désactivés, réservés, autonomie moyenne. Ils suivent les filtres.
+- **7 graphiques** : niveaux de batterie, autonomies, statuts, types (sélection filtrée) ;
+  batterie moyenne, véhicules critiques, autonomie moyenne (évolution, flotte entière).
+- **Carte** Folium : couleur selon la batterie, fiche au clic, groupes neutres au zoom faible.
+- **Filtres** : seuil de batterie, autonomie, disponibilité, type, période de l'historique.
+- **Bouton « Batterie < 20 % »**, actualisation manuelle et automatique (5 minutes),
+  date de dernière ingestion.
 
-Le fichier `app.py` est à créer par vos soins.
+## Choix et limites
 
-## Option B – JavaScript
+- Les réponses de l'API sont mises en cache 60 secondes.
+- Un véhicule a un seul statut dans le graphique : désactivé prime sur réservé.
+- Lors des collectes observées, Dott ne publiait aucun véhicule désactivé ou réservé :
+  ces indicateurs valent alors 0.
+- Un seul type de véhicule (`dott_bicycle`) a été observé.
+- Les fonds de carte viennent d'OpenStreetMap : le navigateur doit avoir accès à Internet.
 
-Technologies recommandées :
+## Organisation
 
-- React : interface utilisateur ;
-- JavaScript : langage de développement (TypeScript facultatif) ;
-- Recharts : graphiques interactifs ;
-- React Leaflet : cartographie interactive ;
-- Tailwind CSS : mise en forme (facultatif).
-
-Vous organisez librement son application React.
-
-## Exigences fonctionnelles communes
-
-Quelle que soit la technologie choisie, le dashboard doit proposer :
-
-- Les 8 indicateurs KPI définis dans le cahier des charges ;
-- Les 7 graphiques demandés ;
-- Une carte interactive de Paris affichant les véhicules ;
-- Des couleurs permettant de distinguer les niveaux de batterie ;
-- Des filtres interactifs ;
-- Une actualisation périodique des données ;
-- L'affichage de la date et de l'heure de la dernière ingestion.
-
-## Règles importantes
-
-- Une seule technologie de dashboard doit être développée.
-- Les données métier ne doivent pas être codées en dur.
-- Le dashboard doit consommer le backend FastAPI.
-- Les données doivent provenir du pipeline et des stockages prévus dans le projet.
-- Les deux options sont évaluées selon les mêmes critères fonctionnels et qualitatifs.
-- Le choix entre Python et JavaScript n'entraîne aucune pénalité dans la notation.
+| Fichier | Rôle |
+|---|---|
+| `app.py` | mise en page et interactions |
+| `api_client.py` | appels à l'API |
+| `data.py` | indicateurs, répartitions, filtres |
+| `charts.py` | graphiques Plotly |
+| `vehicle_map.py` | carte Folium |

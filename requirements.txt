@@ -1,3 +1,4 @@
+-r frontend/requirements-python.txt
 requests>=2.32,<3.0
 python-dotenv>=1.0,<2.0
 pandas>=2.2,<3.0
