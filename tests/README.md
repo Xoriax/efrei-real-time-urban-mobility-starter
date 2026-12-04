@@ -49,3 +49,7 @@ elles sont conservées.
 - **Analysé** : `starter/`, `data_pipeline/`, `backend/`, `frontend/`, sans exclusion.
 - **Hors périmètre** : `scripts/` (installation et lancement de SonarQube),
   `database/` (schémas), `docker/`, documentation. `tests/` est déclaré comme tests.
+
+## Pipeline
+
+Jenkins rejoue ces tests et le Quality Gate à chaque push : voir [le pipeline](../docs/pipeline.md).

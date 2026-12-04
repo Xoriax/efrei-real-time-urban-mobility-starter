@@ -1,7 +1,7 @@
 """Configure le SonarQube local : python scripts/sonar_setup.py (rejouable).
 
-Change le mot de passe admin par défaut, crée le projet et son Quality Gate,
-puis enregistre un token d'analyse dans .env. Aucun secret n'est affiché.
+Change le mot de passe admin par défaut, crée le projet, son Quality Gate et le
+webhook vers Jenkins, puis enregistre un token d'analyse dans .env. Aucun secret n'est affiché.
 """
 from __future__ import annotations
 
@@ -17,6 +17,8 @@ PROJECT_KEY = "urban-mobility"
 PROJECT_NAME = "Real-Time Urban Mobility Intelligence"
 GATE_NAME = "mobility"
 TOKEN_NAME = "ci-analysis"
+WEBHOOK_NAME = "jenkins"
+WEBHOOK_URL = "http://jenkins:8080/sonarqube-webhook/"
 
 # (métrique, opérateur, seuil d'échec), sur l'ensemble du code.
 CONDITIONS = (
@@ -71,6 +73,15 @@ def ensure_gate(client: SonarClient) -> None:
     client.call("POST", "qualitygates/select", gateName=GATE_NAME, projectKey=PROJECT_KEY)
 
 
+def ensure_webhook(client: SonarClient) -> None:
+    """Prévient Jenkins du verdict. L'adresse est privée : la validation est levée."""
+    client.call("POST", "settings/set", key="sonar.validateWebhooks", value="false")
+    hooks = client.call("GET", "webhooks/list", project=PROJECT_KEY)["webhooks"]
+    if WEBHOOK_NAME not in [hook["name"] for hook in hooks]:
+        client.call("POST", "webhooks/create", name=WEBHOOK_NAME, url=WEBHOOK_URL,
+                    project=PROJECT_KEY)
+
+
 def ensure_token(client: SonarClient, env: dict) -> None:
     if env.get("SONAR_TOKEN"):
         return
@@ -92,6 +103,7 @@ def main() -> int:
         client = SonarClient(url, password)
         ensure_project(client)
         ensure_gate(client)
+        ensure_webhook(client)
         ensure_token(client, env)
     except (requests.RequestException, RuntimeError) as exc:
         sys.stderr.write(f"Configuration SonarQube en échec : {exc}\n")

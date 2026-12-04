@@ -48,3 +48,7 @@ Sans `--profile app`, seules les bases démarrent.
 cd docker/requirements
 uv pip compile --python-version 3.12 --python-platform linux api.in -o api.txt
 ```
+
+## Intégration continue
+
+`compose.ci.yml` démarre SonarQube et Jenkins : voir [le pipeline](../docs/pipeline.md).

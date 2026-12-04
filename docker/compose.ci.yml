@@ -1,4 +1,5 @@
-# Outils de qualité en local. Jenkins s'y ajoutera.
+# Intégration continue en local : SonarQube et Jenkins.
+# Jenkins rejoint le réseau du cluster k3d, qui doit donc exister.
 name: mobility-ci
 services:
   sonar-db:
@@ -38,7 +39,37 @@ services:
       SONAR_TOKEN: ${SONAR_TOKEN:-}
     volumes: ["..:/usr/src"]
 
+  jenkins:
+    build: jenkins
+    image: local/urban-mobility-jenkins:2.580.3
+    # Accès au socket Docker : équivaut aux droits root sur le moteur Docker.
+    # Acceptable pour un Jenkins local, mono-utilisateur, écoutant sur 127.0.0.1.
+    group_add: ["${DOCKER_SOCKET_GID:-0}"]
+    environment:
+      JAVA_OPTS: -Xmx768m -Djenkins.install.runSetupWizard=false ${JENKINS_EXTRA_OPTS:-}
+      CASC_JENKINS_CONFIG: /var/jenkins_casc/casc.yaml
+      JENKINS_ADMIN_PASSWORD: ${JENKINS_ADMIN_PASSWORD:-}
+      JENKINS_REPO_URL: ${JENKINS_REPO_URL:-https://github.com/Xoriax/efrei-real-time-urban-mobility-starter.git}
+      JENKINS_BRANCH: ${JENKINS_BRANCH:-dev}
+      DOCKERHUB_USERNAME: ${DOCKERHUB_USERNAME:-}
+      DOCKERHUB_TOKEN: ${DOCKERHUB_TOKEN:-}
+      SONAR_TOKEN: ${SONAR_TOKEN:-}
+      KUBECONFIG_B64: ${KUBECONFIG_B64:-}
+    ports: ["127.0.0.1:${JENKINS_PORT:-8081}:8080"]
+    volumes:
+      - jenkins_home:/var/jenkins_home
+      - ./jenkins/casc.yaml:/var/jenkins_casc/casc.yaml:ro
+      - /var/run/docker.sock:/var/run/docker.sock
+    networks: [default, k3d]
+    restart: unless-stopped
+
+networks:
+  k3d:
+    name: k3d-mobility
+    external: true
+
 volumes:
+  jenkins_home:
   sonar_db:
   sonar_data:
   sonar_extensions:

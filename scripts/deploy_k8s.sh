@@ -9,13 +9,17 @@ ENV_FILE="${ENV_FILE:-.env}"
 # Contexte explicite : ne jamais déployer par erreur sur un autre cluster.
 kube() { kubectl --context "${KUBE_CONTEXT:-k3d-mobility}" "$@"; }
 
-grep -q '^POSTGRES_PASSWORD=.' "$ENV_FILE" || { echo "POSTGRES_PASSWORD manquant." >&2; exit 1; }
-kube apply -f k8s/base/namespace.yaml
-# Le secret passe par l'entrée standard : ni dans Git, ni dans les arguments.
-grep '^POSTGRES_PASSWORD=' "$ENV_FILE" |
-  kube -n mobility create secret generic mobility-secrets --from-env-file=/dev/stdin \
-    --dry-run=client -o yaml |
-  kube apply -f -
+# SKIP_BOOTSTRAP=1 (Jenkins) : le namespace et le Secret existent déjà, et le compte
+# de déploiement n'a pas accès aux Secrets.
+if [ "${SKIP_BOOTSTRAP:-}" != 1 ]; then
+  grep -q '^POSTGRES_PASSWORD=.' "$ENV_FILE" || { echo "POSTGRES_PASSWORD manquant." >&2; exit 1; }
+  kube apply -f k8s/base/namespace.yaml
+  # Le secret passe par l'entrée standard : ni dans Git, ni dans les arguments.
+  grep '^POSTGRES_PASSWORD=' "$ENV_FILE" |
+    kube -n mobility create secret generic mobility-secrets --from-env-file=/dev/stdin \
+      --dry-run=client -o yaml |
+    kube apply -f -
+fi
 
 kube kustomize k8s/base | sed "s/:IMAGE_TAG$/:$TAG/" | kube apply -f -
 
