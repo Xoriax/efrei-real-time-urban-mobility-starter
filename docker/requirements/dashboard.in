@@ -1,0 +1,6 @@
+streamlit<2
+pandas<3
+plotly<7
+folium<1
+streamlit-folium<1
+requests

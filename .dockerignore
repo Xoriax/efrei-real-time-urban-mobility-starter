@@ -1,0 +1,13 @@
+# Tout est exclu, puis seuls les dossiers nécessaires sont ajoutés :
+# ni .env, ni .git, ni tests ne peuvent entrer dans une image.
+**
+!backend
+!data_pipeline
+!database
+!frontend
+!starter
+!docker/requirements
+**/__pycache__
+**/*.pyc
+**/*.md
+**/.env*

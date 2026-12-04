@@ -1,4 +1,5 @@
-# Bases de données pour le développement local. Ports ouverts sur la machine seule.
+# Bases de données ; avec --profile app, la pile complète à partir des images.
+# Ports ouverts sur la machine seule.
 name: mobility
 services:
   postgres:
@@ -29,6 +30,45 @@ services:
       interval: 10s
       retries: 30
       start_period: 60s
+    restart: unless-stopped
+
+  etl:
+    image: ${DOCKERHUB_NAMESPACE:-local}/urban-mobility-etl:${IMAGE_TAG:-1.0.0}
+    profiles: ["app"]
+    environment: &database_env
+      POSTGRES_HOST: postgres
+      POSTGRES_DB: ${POSTGRES_DB:-mobility}
+      POSTGRES_USER: ${POSTGRES_USER:-mobility}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+      CASSANDRA_HOSTS: cassandra
+      CASSANDRA_DC: ${CASSANDRA_DC:-datacenter1}
+      CASSANDRA_KEYSPACE: ${CASSANDRA_KEYSPACE:-mobility}
+      CASSANDRA_RF: ${CASSANDRA_RF:-1}
+      CASSANDRA_CONSISTENCY: ${CASSANDRA_CONSISTENCY:-ONE}
+      COLLECT_INTERVAL_SECONDS: ${COLLECT_INTERVAL_SECONDS:-600}
+      API_RATE_LIMIT_PER_MINUTE: ${API_RATE_LIMIT_PER_MINUTE:-300}
+    depends_on:
+      postgres: {condition: service_healthy}
+      cassandra: {condition: service_healthy}
+    restart: unless-stopped
+
+  api:
+    image: ${DOCKERHUB_NAMESPACE:-local}/urban-mobility-api:${IMAGE_TAG:-1.0.0}
+    profiles: ["app"]
+    environment: *database_env
+    ports: ["127.0.0.1:${API_PORT:-8000}:8000"]
+    depends_on:
+      postgres: {condition: service_healthy}
+    restart: unless-stopped
+
+  dashboard:
+    image: ${DOCKERHUB_NAMESPACE:-local}/urban-mobility-dashboard:${IMAGE_TAG:-1.0.0}
+    profiles: ["app"]
+    environment:
+      API_URL: http://api:8000
+    ports: ["127.0.0.1:${DASHBOARD_PORT:-8501}:8501"]
+    depends_on:
+      api: {condition: service_healthy}
     restart: unless-stopped
 
 volumes:

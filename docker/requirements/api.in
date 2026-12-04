@@ -1,0 +1,7 @@
+fastapi
+uvicorn[standard]
+prometheus-client
+psycopg[binary]
+pandas<3
+requests
+python-dotenv
