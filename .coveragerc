@@ -1,0 +1,11 @@
+[run]
+# Mesure depuis la racine : le rapport XML garde des chemins complets. Avec une
+# liste de dossiers, SonarQube confondait backend/app.py et frontend/app.py.
+source = .
+omit =
+    tests/*
+    scripts/*
+    .venv/*
+branch = True
+# Chemins relatifs : le rapport est lu par le scanner dans un autre conteneur.
+relative_files = True

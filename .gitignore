@@ -23,3 +23,8 @@ Thumbs.db
 *.log
 output/
 snapshots/
+
+# Rapports de tests et SonarQube
+reports/
+.scannerwork/
+coverage.xml
