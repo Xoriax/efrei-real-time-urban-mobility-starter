@@ -13,6 +13,7 @@ Relevés des 4 et 5 décembre 2026, sur le cluster local.
 | [grafana-cassandra.png](grafana-cassandra.png) | panneaux Cassandra |
 | [jenkins-stage-view.png](jenkins-stage-view.png) | étapes des builds 1 à 4, dont le blocage du build 4 |
 | [sonarqube.png](sonarqube.png) | Quality Gate réussi (nouveau code) |
+| [sonarqube-couverture.png](sonarqube-couverture.png) | code complet : couverture 96,5 %, duplication 0 %, aucune anomalie ouverte |
 | [sonarqube-historique.png](sonarqube-historique.png) | analyses successives, dont l'échec provoqué |
 | [dockerhub.png](dockerhub.png) | tags publiés de l'image API |
 | [kubernetes.png](kubernetes.png) | pods, workloads et 3 nœuds Cassandra |
