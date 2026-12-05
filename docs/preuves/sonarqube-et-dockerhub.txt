@@ -1,0 +1,22 @@
+Relevé du 04/12/2026 à 16:36
+
+SonarQube, dernière analyse : Quality Gate OK
+  coverage: 94.5 (échec si LT 80) -> OK
+  new_duplicated_lines_density: 0.0 (échec si GT 3) -> OK
+  duplicated_lines_density: 0.0 (échec si GT 2.9) -> OK
+  new_violations: 0 (échec si GT 0) -> OK
+  software_quality_blocker_issues: 0 (échec si GT 0) -> OK
+  software_quality_reliability_rating: 1 (échec si GT 1) -> OK
+  software_quality_security_rating: 1 (échec si GT 1) -> OK
+  mesure coverage: 94.5
+  mesure bugs: 0
+  mesure duplicated_lines_density: 0.0
+  mesure code_smells: 0
+  mesure tests: 146
+  mesure ncloc: 1338
+  mesure vulnerabilities: 0
+
+Docker Hub (API publique, sans authentification)
+  x0ria/urban-mobility-api : 1.0.0 (2026-12-04), 8e0ea37 (2026-12-04), 37c920c (2026-12-04), 625315d (2026-12-04)
+  x0ria/urban-mobility-etl : 1.0.0 (2026-12-04), 8e0ea37 (2026-12-04), 37c920c (2026-12-04), 625315d (2026-12-04)
+  x0ria/urban-mobility-dashboard : 1.0.0 (2026-12-04), 8e0ea37 (2026-12-04), 37c920c (2026-12-04), 625315d (2026-12-04)

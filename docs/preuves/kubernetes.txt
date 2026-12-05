@@ -1,0 +1,76 @@
+Relevé du 04/12/2026 à 16:36 CET
+
+$ kubectl get nodes -o wide
+NAME                    STATUS   ROLES           AGE    VERSION        INTERNAL-IP   EXTERNAL-IP   OS-IMAGE           KERNEL-VERSION            CONTAINER-RUNTIME
+k3d-mobility-server-0   Ready    control-plane   167m   v1.37.3+k3s1   172.23.0.3    <none>        K3s v1.37.3+k3s1   7.0.14-linuxkit (amd64)   containerd://2.3.7-k3s1
+
+$ kubectl -n mobility get deployments,statefulsets,pods,services,pvc,ingress
+NAME                        READY   UP-TO-DATE   AVAILABLE   AGE
+deployment.apps/api         2/2     2            2           152m
+deployment.apps/dashboard   1/1     1            1           152m
+deployment.apps/etl         1/1     1            1           152m
+
+NAME                         READY   AGE
+statefulset.apps/cassandra   3/3     129m
+statefulset.apps/postgres    1/1     152m
+
+NAME                             READY   STATUS    RESTARTS   AGE
+pod/api-7c8b78c54b-jj4hv         1/1     Running   0          8m38s
+pod/api-7c8b78c54b-xtb27         1/1     Running   0          8m24s
+pod/cassandra-0                  1/1     Running   0          5m53s
+pod/cassandra-1                  1/1     Running   0          7m5s
+pod/cassandra-2                  1/1     Running   0          8m29s
+pod/dashboard-588f48ffc5-hc4hw   1/1     Running   0          8m38s
+pod/etl-557cb69c55-pgwwp         1/1     Running   0          8m7s
+pod/postgres-0                   1/1     Running   0          151m
+
+NAME                TYPE        CLUSTER-IP     EXTERNAL-IP   PORT(S)             AGE
+service/api         ClusterIP   10.43.78.255   <none>        8000/TCP            152m
+service/cassandra   ClusterIP   None           <none>        7000/TCP,9042/TCP   129m
+service/dashboard   ClusterIP   10.43.19.135   <none>        8501/TCP            152m
+service/postgres    ClusterIP   None           <none>        5432/TCP            152m
+
+NAME                                     STATUS   VOLUME                                     CAPACITY   ACCESS MODES   STORAGECLASS   VOLUMEATTRIBUTESCLASS   AGE
+persistentvolumeclaim/data-cassandra-0   Bound    pvc-cda343a5-1734-4923-8778-16bc09c4e42e   2Gi        RWO            local-path     <unset>                 129m
+persistentvolumeclaim/data-cassandra-1   Bound    pvc-e9169b8e-9e87-4449-b2c0-f416b89b9ff6   2Gi        RWO            local-path     <unset>                 125m
+persistentvolumeclaim/data-cassandra-2   Bound    pvc-400d84b4-034a-417e-9eef-8294fd51baaa   2Gi        RWO            local-path     <unset>                 123m
+persistentvolumeclaim/data-postgres-0    Bound    pvc-d05a4e9f-5ced-4aee-a232-60441e8429ff   5Gi        RWO            local-path     <unset>                 152m
+
+NAME                                 CLASS     HOSTS   ADDRESS      PORTS   AGE
+ingress.networking.k8s.io/mobility   traefik   *       172.23.0.3   80      152m
+
+$ kubectl -n monitoring get deployments,pods,ingress
+NAME                                 READY   UP-TO-DATE   AVAILABLE   AGE
+deployment.apps/grafana              1/1     1            1           38m
+deployment.apps/kube-state-metrics   1/1     1            1           38m
+deployment.apps/prometheus           1/1     1            1           38m
+
+NAME                                      READY   STATUS    RESTARTS   AGE
+pod/grafana-867d59c97f-kbcn5              1/1     Running   0          17m
+pod/kube-state-metrics-6465d4b77d-5f4x8   1/1     Running   0          38m
+pod/prometheus-b4f5b88b4-jrmj4            1/1     Running   0          28m
+
+NAME                                CLASS     HOSTS   ADDRESS      PORTS   AGE
+ingress.networking.k8s.io/grafana   traefik   *       172.23.0.3   80      38m
+
+$ kubectl -n mobility exec cassandra-0 -c cassandra -- nodetool status mobility
+Datacenter: datacenter1
+=======================
+Status=Up/Down
+|/ State=Normal/Leaving/Joining/Moving
+--  Address     Load      Tokens  Owns (effective)  Host ID                               Rack 
+UN  10.42.0.72  4.82 MiB  16      100.0%            feb247f8-45e8-47d7-9433-d38ebf526f63  rack1
+UN  10.42.0.69  4.42 MiB  16      100.0%            85ef8b18-e6d6-4a2e-a4ac-0d4d52a2c1b4  rack1
+UN  10.42.0.73  4.83 MiB  16      100.0%            c79a725e-fd6f-4af3-8f01-4651112643ae  rack1
+
+
+$ kubectl -n mobility rollout history deployment/api
+deployment.apps/api 
+REVISION  CHANGE-CAUSE
+1         <none>
+2         <none>
+3         <none>
+
+
+$ curl http://localhost:8080/api/ingestion/latest
+{"success":true,"data":{"started_at":"2026-12-04T15:28:53.886600+00:00","status":"success","vehicles":5077,"rejected":{"duplicate":0,"malformed":0,"missing_id":0,"invalid_coordinates":0},"errors":[]},"error":null,"meta":null}

@@ -1,27 +1,11 @@
-# Documentation du projet
+# Documentation
 
-Le fichier `architecture.png` présente une vue conceptuelle de l'architecture cible.
+| Document | Contenu |
+|---|---|
+| [architecture.md](architecture.md) | composants, flux et choix techniques |
+| [pipeline.md](pipeline.md) | Jenkins, SonarQube, credentials, déclenchement |
+| [cassandra/](cassandra/README.md) | configuration et résultats des 5 scénarios |
+| [preuves/](preuves/README.md) | journaux, relevés et captures |
 
-L'architecture commune comprend :
-
-- Les sources de données Dott GBFS et Open-Meteo ;
-- Le pipeline Data Engineering avec Python et Pandas ;
-- Le stockage PostgreSQL et Cassandra ;
-- Le backend FastAPI ;
-- Les tests et la qualité logicielle ;
-- La chaîne CI/CD ;
-- Docker et Kubernetes ;
-- Prometheus et Grafana.
-
-## Choix du dashboard
-
-Deux technologies sont autorisées :
-
-1. Python : Streamlit, Pandas, Plotly et Folium ou PyDeck.
-2. JavaScript : React, JavaScript, Recharts et React Leaflet.
-
-Vous choisissez une seule option.
-
-Les deux interfaces consomment le même backend FastAPI et doivent respecter les mêmes exigences fonctionnelles.
-
-L'architecture est indicative. Vous devez documenter vos choix techniques et les flux de données réellement implémentés.
+L'installation est décrite dans le [README principal](../README.md).
+`architecture.png` est le schéma indicatif fourni avec le Starter Kit.
