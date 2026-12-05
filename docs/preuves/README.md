@@ -7,7 +7,7 @@ Relevés des 4 et 5 décembre 2026, sur le cluster local.
 | [jenkins-build-2-reussi.txt](jenkins-build-2-reussi.txt) | pipeline complet réussi, déclenché par un push (« Started by an SCM change ») |
 | [jenkins-build-4-quality-gate.txt](jenkins-build-4-quality-gate.txt) | Quality Gate rouge : construction, publication et déploiement ignorés |
 | [sonarqube-et-dockerhub.txt](sonarqube-et-dockerhub.txt) | conditions du Quality Gate, mesures et tags publiés |
-| [kubernetes.txt](kubernetes.txt) | workloads, anneau Cassandra, historique des déploiements |
+| [kubernetes.txt](kubernetes.txt) | workloads, anneau Cassandra, historique des déploiements, endpoints |
 | [grafana-normal.png](grafana-normal.png) | supervision à l'état normal |
 | [grafana-noeud-arrete.png](grafana-noeud-arrete.png) | un nœud Cassandra arrêté et son alerte |
 | [grafana-cassandra.png](grafana-cassandra.png) | panneaux Cassandra |

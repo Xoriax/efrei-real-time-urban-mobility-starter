@@ -75,6 +75,14 @@ Les mots de passe sont dans `.env`, jamais dans Git.
 
 Sur Kubernetes, les valeurs non sensibles sont dans `k8s/base/configmap.yaml`.
 
+## Images Docker Hub
+
+Publiées par le pipeline, avec le commit comme tag :
+
+- [x0ria/urban-mobility-api](https://hub.docker.com/r/x0ria/urban-mobility-api/tags)
+- [x0ria/urban-mobility-etl](https://hub.docker.com/r/x0ria/urban-mobility-etl/tags)
+- [x0ria/urban-mobility-dashboard](https://hub.docker.com/r/x0ria/urban-mobility-dashboard/tags)
+
 ## Documentation
 
 | Sujet | Document |

@@ -74,3 +74,12 @@ REVISION  CHANGE-CAUSE
 
 $ curl http://localhost:8080/api/ingestion/latest
 {"success":true,"data":{"started_at":"2026-12-04T15:28:53.886600+00:00","status":"success","vehicles":5077,"rejected":{"duplicate":0,"malformed":0,"missing_id":0,"invalid_coordinates":0},"errors":[]},"error":null,"meta":null}
+
+Endpoints — relevé du 05/12/2026 à 23:31 CET
+
+$ kubectl -n mobility get endpointslices
+NAME              ADDRESSTYPE   PORTS       ENDPOINTS                          AGE
+api-cjzcw         IPv4          8000        10.42.0.94,10.42.0.96              33h
+cassandra-5v72w   IPv4          9042,7000   10.42.0.82,10.42.0.86,10.42.0.88   33h
+dashboard-qkrvm   IPv4          8501        10.42.0.95                         33h
+postgres-pnwhm    IPv4          5432        10.42.0.83                         33h
